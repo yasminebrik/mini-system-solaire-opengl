@@ -1,0 +1,32 @@
+#version 330 core
+
+layout (location = 0) in vec3 VertexPosition;
+layout (location = 1) in vec3 VertexNormal; // Nouvelle entrée pour la normale
+layout (location = 2) in vec2 TexCoords;    // Nouvelle entrée pour les coordonnées de texture
+
+uniform mat4 modelMatrix; // Matrice du modèle pour la rotation (pour la Terre)
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
+uniform int isStar;
+uniform float starRotation; //.
+
+out vec3 Normal;        
+out vec3 FragPos;         
+out vec2 TexCoordsOut;
+flat out int isStarOut;
+
+void main() {
+    // Calcul de la position du fragment dans l'espace monde
+    FragPos = vec3(modelMatrix * vec4(VertexPosition, 1.0));
+
+    // Calcul de la normale dans l'espace monde
+    // On multiplie la normale par la partie 3x3 de la ModelMatrix
+   
+    Normal = mat3(modelMatrix) * VertexNormal; 
+    
+    // Position finale du sommet transformé
+    gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(VertexPosition, 1.0);
+
+   TexCoordsOut = TexCoords;
+    isStarOut = isStar;
+}
